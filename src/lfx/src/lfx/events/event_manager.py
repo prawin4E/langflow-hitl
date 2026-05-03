@@ -121,6 +121,10 @@ def create_default_event_manager(queue=None):
     manager.register_event("on_build_start", "build_start")
     manager.register_event("on_build_end", "build_end")
     manager.register_event("on_log", "log")
+    # HumanInput pause/resume. MUST stay in sync with the third event-list
+    # in langflow.services.job_queue.service:_create_default_event_manager.
+    manager.register_event("on_human_input_required", "human_input_required")
+    manager.register_event("on_human_input_received", "human_input_received")
     return manager
 
 
@@ -134,4 +138,8 @@ def create_stream_tokens_event_manager(queue=None):
     manager.register_event("on_build_start", "build_start")
     manager.register_event("on_build_end", "build_end")
     manager.register_event("on_log", "log")
+    # HumanInput pause/resume. MUST stay in sync with the third event-list
+    # in langflow.services.job_queue.service:_create_default_event_manager.
+    manager.register_event("on_human_input_required", "human_input_required")
+    manager.register_event("on_human_input_received", "human_input_received")
     return manager

@@ -116,6 +116,18 @@ def get_chat_service() -> ChatServiceProtocol | None:
     return get_service(ServiceType.CHAT_SERVICE)
 
 
+def get_human_input_service():
+    """Retrieves the human-input service if the runtime has registered one.
+
+    Returns None when running in lfx-standalone mode (no canvas / no SSE
+    delivery), in which case components depending on it must raise a clear
+    error rather than block forever.
+    """
+    from lfx.services.schema import ServiceType
+
+    return get_service(ServiceType.HUMAN_INPUT_SERVICE)
+
+
 def get_tracing_service() -> TracingServiceProtocol | None:
     """Retrieves the tracing service instance."""
     from lfx.services.schema import ServiceType

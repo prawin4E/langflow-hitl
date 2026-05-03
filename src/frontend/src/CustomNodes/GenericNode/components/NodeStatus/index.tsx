@@ -85,9 +85,13 @@ export default function NodeStatus({
 
   const conditionError = buildStatus === BuildStatus.ERROR;
   const conditionInactive = buildStatus === BuildStatus.INACTIVE;
+  const conditionWaitingForUser = buildStatus === BuildStatus.WAITING_FOR_USER;
 
   const showNodeStatus =
-    conditionSuccess || conditionError || conditionInactive;
+    conditionSuccess ||
+    conditionError ||
+    conditionInactive ||
+    conditionWaitingForUser;
 
   const lastRunTime = useFlowStore(
     (state) => state.flowBuildStatus[nodeId_]?.timestamp,

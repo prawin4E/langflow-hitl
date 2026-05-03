@@ -13,6 +13,8 @@ export enum BuildStatus {
   BUILT = "BUILT",
   INACTIVE = "INACTIVE",
   ERROR = "ERROR",
+  /** Vertex is paused waiting on a user response (HumanInput component). */
+  WAITING_FOR_USER = "WAITING_FOR_USER",
 }
 
 export enum InputOutput {

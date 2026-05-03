@@ -10,6 +10,9 @@ export const getSpecificClassFromBuildStatus = (
 
   if (BuildStatus.BUILDING === buildStatus) {
     return "border-foreground border-[1px] ring-[0.75px] ring-foreground";
+  } else if (BuildStatus.WAITING_FOR_USER === buildStatus) {
+    // Amber border to match the chat-view prompt card and the badge icon.
+    return "border-amber-400 border-[1px] ring-[0.75px] ring-amber-400";
   } else if ((isInvalid || buildStatus === BuildStatus.ERROR) && !isBuilding) {
     return "border-destructive border-[1px] ring-[0.75px] ring-destructive";
   } else {

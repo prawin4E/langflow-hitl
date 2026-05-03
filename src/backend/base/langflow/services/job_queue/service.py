@@ -360,6 +360,12 @@ class JobQueueService(Service):
             ("on_build_start", "build_start"),
             ("on_build_end", "build_end"),
             ("on_log", "log"),
+            # HumanInput pause/resume — components emit these so the canvas
+            # can render the prompt UI and clear it once a value is submitted.
+            # MUST stay in sync with lfx.events.event_manager's
+            # create_default_event_manager.
+            ("on_human_input_required", "human_input_required"),
+            ("on_human_input_received", "human_input_received"),
         ]
         for name, event_type in event_names_types:
             manager.register_event(name, event_type)

@@ -23,6 +23,14 @@ export const useBuildStatus = (data: NodeDataType, nodeId: string) => {
     if (buildStatuses.every((status) => status === BuildStatus.BUILT)) {
       return BuildStatus.BUILT;
     }
+    // WAITING_FOR_USER is the most actionable status — surface it on grouped
+    // nodes (subflow / agent) so the parent badge tells the user "your turn"
+    // even when other inner vertices are still BUILDING.
+    if (
+      buildStatuses.some((status) => status === BuildStatus.WAITING_FOR_USER)
+    ) {
+      return BuildStatus.WAITING_FOR_USER;
+    }
     if (buildStatuses.some((status) => status === BuildStatus.BUILDING)) {
       return BuildStatus.BUILDING;
     }

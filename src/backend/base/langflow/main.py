@@ -166,6 +166,7 @@ def get_lifespan(*, fix_migration=False, version=None):
         temp_dirs: list[TemporaryDirectory] = []
         sync_flows_from_fs_task = None
         mcp_init_task = None
+        human_input_cleanup_task = None
 
         try:
             start_time = asyncio.get_event_loop().time()
@@ -282,6 +283,30 @@ def get_lifespan(*, fix_migration=False, version=None):
                 queue_service.start()
             await logger.adebug(f"Flows loaded in {asyncio.get_event_loop().time() - current_time:.2f}s")
 
+            # Periodic safety-net sweep for abandoned HumanInput pauses.
+            # Components handle their own timeouts via asyncio.wait_for; this
+            # task only matters when a component crashes or is killed before it
+            # can unregister its entry — keeping the in-memory dict bounded.
+            async def _periodic_human_input_cleanup():
+                from langflow.services.deps import get_human_input_service
+
+                while True:
+                    try:
+                        await asyncio.sleep(30)
+                        svc = get_human_input_service()
+                        if svc is not None:
+                            swept = await svc.cleanup_expired()
+                            if swept:
+                                await logger.adebug(
+                                    f"HumanInput cleanup swept {swept} expired entries"
+                                )
+                    except asyncio.CancelledError:
+                        return
+                    except Exception as exc:  # noqa: BLE001
+                        await logger.aexception(f"HumanInput cleanup error: {exc}")
+
+            human_input_cleanup_task = asyncio.create_task(_periodic_human_input_cleanup())
+
             total_time = asyncio.get_event_loop().time() - start_time
             await logger.adebug(f"Total initialization time: {total_time:.2f}s")
 
@@ -383,6 +408,9 @@ def get_lifespan(*, fix_migration=False, version=None):
                     if mcp_init_task and not mcp_init_task.done():
                         mcp_init_task.cancel()
                         tasks_to_cancel.append(mcp_init_task)
+                    if human_input_cleanup_task and not human_input_cleanup_task.done():
+                        human_input_cleanup_task.cancel()
+                        tasks_to_cancel.append(human_input_cleanup_task)
                     if tasks_to_cancel:
                         # Wait for all tasks to complete, capturing exceptions
                         results = await asyncio.gather(*tasks_to_cancel, return_exceptions=True)

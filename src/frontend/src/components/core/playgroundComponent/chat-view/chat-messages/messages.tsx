@@ -7,6 +7,7 @@ import type { ChatMessageType } from "@/types/chat";
 import { cn } from "@/utils/utils";
 import { BotMessage } from "./components/bot-message";
 import ChatMessage from "./components/chat-message";
+import { HumanInputPromptList } from "./components/human-input-prompt";
 import { useChatHistory } from "./hooks/use-chat-history";
 
 interface MessagesProps {
@@ -84,6 +85,10 @@ export const Messages = ({
           )}
         </>
       )}
+      {/* HumanInput prompts render even when chatHistory is empty (e.g. a
+          flow that pauses before producing any chat output). The component
+          returns null when nothing is pending. */}
+      <HumanInputPromptList />
     </div>
   );
 

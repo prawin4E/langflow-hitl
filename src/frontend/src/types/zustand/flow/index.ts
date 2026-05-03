@@ -62,6 +62,24 @@ export type ComponentsToUpdateType = {
   userEdited: boolean;
 };
 
+/** Response kind requested by a paused HumanInput vertex. */
+export type HumanInputResponseKind = "text" | "approve_deny";
+
+/**
+ * One pending HumanInput pause, addressable by `token`.
+ * Mirrors the payload of the `human_input_required` SSE event.
+ */
+export type HumanInputPrompt = {
+  token: string;
+  flowId: string;
+  runId: string;
+  vertexId: string;
+  prompt: string;
+  responseKind: HumanInputResponseKind;
+  /** ISO 8601 timestamp; the server stops accepting submits after this. */
+  expiresAt: string;
+};
+
 export type FlowStoreType = {
   dismissedNodes: string[];
   addDismissedNodes: (dismissedNodes: string[]) => void;
@@ -313,4 +331,18 @@ export type FlowStoreType = {
   setNewChatOnPlayground: (newChat: boolean) => void;
   stopNodeId: string | undefined;
   setStopNodeId: (nodeId: string | undefined) => void;
+  /**
+   * HumanInput pauses awaiting a response, keyed by token. Populated by the
+   * `human_input_required` SSE handler in buildUtils; cleared by
+   * `human_input_received`.
+   */
+  pendingHumanInputs: Record<string, HumanInputPrompt>;
+  setPendingHumanInput: (prompt: HumanInputPrompt) => void;
+  clearPendingHumanInput: (token: string) => void;
+  /**
+   * POST the user's value to /api/v1/human_input/{token}. Resolves once the
+   * server returns 200; does NOT clear the prompt locally — the SSE event
+   * handler is the single source of truth for clearing.
+   */
+  submitHumanInput: (token: string, value: string) => Promise<void>;
 };

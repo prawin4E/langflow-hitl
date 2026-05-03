@@ -1332,6 +1332,36 @@ const useFlowStore = create<FlowStoreType>((set, get) => ({
   setStopNodeId: (nodeId: string | undefined) => {
     set({ stopNodeId: nodeId });
   },
+
+  // --- HumanInput pause/resume ---------------------------------------------
+  pendingHumanInputs: {},
+  setPendingHumanInput: (prompt) => {
+    set((state) => ({
+      pendingHumanInputs: {
+        ...state.pendingHumanInputs,
+        [prompt.token]: prompt,
+      },
+    }));
+  },
+  clearPendingHumanInput: (token) => {
+    set((state) => {
+      if (!(token in state.pendingHumanInputs)) return {};
+      const { [token]: _omit, ...rest } = state.pendingHumanInputs;
+      return { pendingHumanInputs: rest };
+    });
+  },
+  submitHumanInput: async (token, value) => {
+    // Lazy import to avoid a top-level dependency from this store on the
+    // axios layer; matches the codebase's existing pattern of dynamic imports
+    // inside store actions.
+    const { api } = await import("@/controllers/API/api");
+    await api.post(`/api/v1/human_input/${token}`, { value });
+    // The backend's HumanInputComponent emits `human_input_received` via SSE
+    // immediately after submit() unblocks the awaiting vertex; that handler
+    // (in buildUtils.ts) is what calls clearPendingHumanInput. We deliberately
+    // don't clear here to avoid the prompt flickering off and back on if the
+    // SSE event hasn't landed yet.
+  },
 }));
 
 export function recomputeComponentsToUpdateIfNeeded(): void {

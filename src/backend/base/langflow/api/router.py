@@ -11,6 +11,7 @@ from langflow.api.v1 import (
     flow_version_router,
     flows_router,
     folders_router,
+    human_input_router,
     knowledge_bases_router,
     login_router,
     mcp_projects_router,
@@ -65,6 +66,7 @@ router_v1.include_router(files_router)
 router_v1.include_router(monitor_router)
 router_v1.include_router(traces_router)
 router_v1.include_router(folders_router)
+router_v1.include_router(human_input_router)
 router_v1.include_router(projects_router)
 router_v1.include_router(starter_projects_router)
 router_v1.include_router(knowledge_bases_router)

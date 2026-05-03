@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from langflow.services.cache.service import AsyncBaseCacheService, CacheService
     from langflow.services.chat.service import ChatService
     from langflow.services.database.service import DatabaseService
+    from langflow.services.human_input.service import HumanInputService
     from langflow.services.session.service import SessionService
     from langflow.services.state.service import StateService
     from langflow.services.store.service import StoreService
@@ -269,3 +270,17 @@ def get_flow_events_service():
     from langflow.services.flow_events.factory import FlowEventsServiceFactory
 
     return get_service(ServiceType.FLOW_EVENTS_SERVICE, FlowEventsServiceFactory())
+
+
+def get_human_input_service() -> "HumanInputService | None":
+    """Retrieves the HumanInputService instance from the service manager.
+
+    Returns None when no factory is registered (e.g. lfx-standalone runtime
+    without the canvas). Components must handle None by raising a clear error.
+    """
+    from lfx.services.manager import NoFactoryRegisteredError
+
+    try:
+        return get_service(ServiceType.HUMAN_INPUT_SERVICE)
+    except NoFactoryRegisteredError:
+        return None

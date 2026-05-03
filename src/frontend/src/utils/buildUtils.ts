@@ -817,6 +817,50 @@ export async function onEvent(
       useFlowStore.getState().updateBuildStatus([data.id], BuildStatus.BUILT);
       break;
     }
+    case "human_input_required": {
+      // Backend HumanInputComponent has parked on an asyncio.Event waiting
+      // for the user. Surface the prompt in flowStore and mark the vertex
+      // as WAITING_FOR_USER so F6's badge picks it up. Render is interactive
+      // so this case is intentionally NOT in BATCHABLE_EVENTS.
+      if (!data?.token || !data?.vertex_id) {
+        console.error(
+          "[buildUtils] Received human_input_required without token/vertex_id",
+          data,
+        );
+        break;
+      }
+      const responseKind =
+        data.response_kind === "approve_deny" ? "approve_deny" : "text";
+      useFlowStore.getState().setPendingHumanInput({
+        token: data.token,
+        flowId: data.flow_id ?? "",
+        runId: data.run_id ?? "",
+        vertexId: data.vertex_id,
+        prompt: data.prompt ?? "",
+        responseKind,
+        expiresAt: data.expires_at ?? "",
+      });
+      useFlowStore
+        .getState()
+        .updateBuildStatus([data.vertex_id], BuildStatus.WAITING_FOR_USER);
+      return true;
+    }
+    case "human_input_received": {
+      // Either the user submitted (timed_out=false) or the timeout fired
+      // server-side (timed_out=true). Either way, the prompt UI must clear.
+      // We deliberately do NOT change BuildStatus here — the awaiting vertex
+      // continues, end_vertex/build_end will set BUILT, and a TimeoutError
+      // would surface as an `error` event.
+      if (!data?.token) {
+        console.error(
+          "[buildUtils] Received human_input_received without token",
+          data,
+        );
+        break;
+      }
+      useFlowStore.getState().clearPendingHumanInput(data.token);
+      return true;
+    }
     case "log": {
       const { component_id, output, name, message, type: logType } = data ?? {};
       if (!component_id || !output) {

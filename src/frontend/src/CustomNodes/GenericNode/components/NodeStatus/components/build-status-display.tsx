@@ -93,6 +93,16 @@ const BuildStatusDisplay = ({
     return <StatusMessage>{t("flow.statusInactive")}</StatusMessage>;
   }
 
+  if (buildStatus === BuildStatus.WAITING_FOR_USER) {
+    return (
+      <StatusMessage>
+        {t("flow.statusWaitingForUser", {
+          defaultValue: "Waiting on your response",
+        })}
+      </StatusMessage>
+    );
+  }
+
   if (buildStatus === BuildStatus.ERROR && !validationStatus) {
     // If the build status is error and there is no validation status, it means that it failed before building, so show the Missing Required Fields error message
     return <StatusMessage>{t("flow.statusMissingFieldsError")}</StatusMessage>;
